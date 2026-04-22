@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "772221352704",
+    "project_id": "obbs-sis-notifications",
+    "storage_bucket": "obbs-sis-notifications.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:772221352704:android:8577d182928182609211e5",
+        "android_client_info": {
+          "package_name": "com.obbserver.parentapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAwyQICAQotJKU4jq-WOuuj0VzWb3xa47c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
