@@ -23,24 +23,56 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   Future<void> loadDashboard() async {
+
+    if (mounted) {
+      setState(() {
+        loading = true;
+      });
+    }
+
     try {
+      print("🔄 LOADING DASHBOARD...");
+
       final data = await ApiService.getDashboard();
 
-      print("DASHBOARD DATA: $data"); // 🔍 debug
+      print("✅ DASHBOARD DATA: $data");
+
+      if (!mounted) return;
 
       setState(() {
         students = data["students"] ?? [];
         summary = data["summary"] ?? {};
 
-        // ✅ FIX: use "id" instead of "enrollment_id"
-        selectedEnrollmentId ??=
-            students.isNotEmpty ? students[0]["id"] : null;
-
-        loading = false;
+        selectedEnrollmentId ??= students.isNotEmpty ? students[0]["id"] : null;
       });
     } catch (e) {
-      print("❌ Dashboard error: $e");
-      setState(() => loading = false);
+      print("❌ DASHBOARD ERROR: $e");
+
+      if (!mounted) return;
+
+      if (e.toString().contains("UNAUTHORIZED")) {
+        print("🔐 SESSION EXPIRED → REDIRECT LOGIN");
+
+        Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+
+        return;
+      } else if (e.toString().contains("SERVER_ERROR")) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Server error. Please try again.")),
+        );
+      } else {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Error: $e")));
+      }
+    } finally {
+      print("🛑 STOP LOADING");
+
+      if (mounted) {
+        setState(() {
+          loading = false;
+        });
+      }
     }
   }
 
@@ -58,9 +90,7 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     final selectedStudent = students.firstWhere(
@@ -76,8 +106,7 @@ class _DashboardPageState extends State<DashboardPage> {
           children: [
             _buildStudentTabs(),
             _buildSummary(),
-            if (selectedStudent != null)
-              _buildLatestCard(selectedStudent),
+            if (selectedStudent != null) _buildLatestCard(selectedStudent),
           ],
         ),
       ),
@@ -114,9 +143,7 @@ class _DashboardPageState extends State<DashboardPage> {
               alignment: Alignment.center,
               child: Text(
                 s["name"] ?? "", // ✅ FIX
-                style: TextStyle(
-                  color: selected ? Colors.white : Colors.black,
-                ),
+                style: TextStyle(color: selected ? Colors.white : Colors.black),
               ),
             ),
           );
@@ -134,12 +161,12 @@ class _DashboardPageState extends State<DashboardPage> {
       child: Row(
         children: [
           _card(
-            "Present",
+            "In",
             summary["present_today"] ?? 0, // ✅ FIX
             Colors.green,
           ),
           _card(
-            "Absent",
+            "Out",
             summary["absent_today"] ?? 0, // ✅ FIX
             Colors.red,
           ),
@@ -156,9 +183,7 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget _card(String label, int count, Color color) {
     return Expanded(
       child: Card(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -187,9 +212,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
     return Card(
       margin: const EdgeInsets.all(12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ListTile(
         leading: const Icon(Icons.school),
         title: Text(s["name"] ?? ""), // ✅ FIX

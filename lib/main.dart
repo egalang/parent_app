@@ -76,7 +76,6 @@ Future<void> initFCM() async {
 
     final token = await messaging.getToken();
     print("🔥 FCM TOKEN: $token");
-
   } catch (e) {
     print("❌ FCM init error: $e");
   }
@@ -89,7 +88,8 @@ void main() async {
   /// 🔥 Create notification channel
   await flutterLocalNotificationsPlugin
       .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()
+        AndroidFlutterLocalNotificationsPlugin
+      >()
       ?.createNotificationChannel(channel);
 
   /// 🔔 Init local notifications
@@ -105,8 +105,7 @@ void main() async {
   /// 🔥 INIT FCM HERE (IMPORTANT FIX)
   await initFCM();
 
-  FirebaseMessaging.onBackgroundMessage(
-      _firebaseMessagingBackgroundHandler);
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   /// 🔥 HANDLE TAP (BACKGROUND → FOREGROUND)
   FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
@@ -115,8 +114,7 @@ void main() async {
   });
 
   /// 🔥 HANDLE TERMINATED STATE
-  final initialMessage =
-      await FirebaseMessaging.instance.getInitialMessage();
+  final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
 
   if (initialMessage != null) {
     print("🚀 Opened from terminated state");
@@ -178,6 +176,8 @@ class MyApp extends StatelessWidget {
       ),
       routes: {
         "/attendance": (_) => const AttendancePage(),
+        "/login": (_) => const LoginPage(),
+        "/dashboard": (_) => const DashboardPage(),
       },
     );
   }

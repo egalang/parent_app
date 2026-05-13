@@ -29,18 +29,22 @@ class ApiService {
       throw Exception("Server URL not set");
     }
 
-    final uri = Uri.parse("$baseUrl$endpoint")
-        .replace(queryParameters: query);
+    final uri = Uri.parse("$baseUrl$endpoint").replace(queryParameters: query);
 
-    final response = await http.get(
-      uri,
-      headers: await _headers(),
-    );
+    final response = await http.get(uri, headers: await _headers());
 
     print("API GET: $endpoint");
+    print("STATUS: ${response.statusCode}");
     print("RESPONSE: ${response.body}");
 
-    if (response.statusCode != 200) {
+    // if (response.statusCode != 200) {
+    //   throw Exception("GET failed: ${response.body}");
+    // }
+    if (response.statusCode == 401) {
+      throw Exception("UNAUTHORIZED");
+    } else if (response.statusCode >= 500) {
+      throw Exception("SERVER_ERROR");
+    } else if (response.statusCode != 200) {
       throw Exception("GET failed: ${response.body}");
     }
 
@@ -111,21 +115,14 @@ class ApiService {
     int offset = 0,
     int? enrollmentId,
   }) async {
-    final queryParams = {
-      "limit": "$limit",
-      "offset": "$offset",
-    };
+    final queryParams = {"limit": "$limit", "offset": "$offset"};
 
     if (enrollmentId != null) {
       queryParams["enrollment_id"] = "$enrollmentId";
     }
 
-    final res = await get(
-      "/api/v1/my/attendance",
-      query: queryParams,
-    );
+    final res = await get("/api/v1/my/attendance", query: queryParams);
 
     return res;
   }
-
 }
